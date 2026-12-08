@@ -32,7 +32,7 @@ RUN apt-get update \
       netcat-openbsd=1.239-1 \
       nmap=7.991+dfsg-1kali1 \
       openssh-client=1:10.6p2-1 \
-      openssl=3.6.5-1 \
+      openssl=3.6.5-2 \
       python3=3.14.7-3 \
       python3-pip=26.3+dfsg-1 \
       smbclient=2:4.25.1+dfsg-1 \
