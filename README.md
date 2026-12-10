@@ -6,7 +6,7 @@ Kali Linux as a multi-platform Docker container.
 [![Docker Build](https://github.com/leplusorg/docker-kali/workflows/Docker/badge.svg)](https://github.com/leplusorg/docker-kali/actions?query=workflow:"Docker")
 [![Docker Stars](https://img.shields.io/docker/stars/leplusorg/kali)](https://hub.docker.com/r/leplusorg/kali)
 [![Docker Pulls](https://img.shields.io/docker/pulls/leplusorg/kali)](https://hub.docker.com/r/leplusorg/kali)
-[![Docker Version](https://img.shields.io/docker/v/leplusorg/kali?sort=semver)](https://hub.docker.com/r/leplusorg/kali)
+[![Docker Version](https://img.shields.io/github/v/release/leplusorg/docker-kali?sort=semver)](https://hub.docker.com/r/leplusorg/kali)
 [![OpenSSF Best Practices](https://bestpractices.coreinfrastructure.org/projects/10069/badge)](https://bestpractices.coreinfrastructure.org/projects/10069)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/leplusorg/docker-kali/badge)](https://securityscorecards.dev/viewer/?uri=github.com/leplusorg/docker-kali)
 
