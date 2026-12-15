@@ -24,7 +24,7 @@ RUN apt-get update \
     fi \
     && apt-get install --no-install-recommends -y \
       bind9-dnsutils=1:9.20.31-1 \
-      curl=8.23.0-2 \
+      curl=8.24.0~rc2-1 \
       emacs-nox=1:30.2+1-11 \
       git=1:2.53.0-1 \
       inetutils-traceroute=2:2.8-4 \
