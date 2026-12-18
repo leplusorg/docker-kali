@@ -30,7 +30,7 @@ RUN apt-get update \
       inetutils-traceroute=2:2.8-4 \
       iputils-ping=3:20250605-1${SUFFIX} \
       netcat-openbsd=1.239-1 \
-      nmap=7.991+dfsg-1kali1 \
+      nmap=7.993+dfsg-1kali1 \
       openssh-client=1:10.6p2-1 \
       openssl=3.6.5-2 \
       python3=3.14.8-1 \
