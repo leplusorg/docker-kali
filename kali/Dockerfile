@@ -28,7 +28,7 @@ RUN apt-get update \
       emacs-nox=1:30.2+1-11 \
       git=1:2.53.0-1 \
       inetutils-traceroute=2:2.8-4 \
-      iputils-ping=3:20250605-1${SUFFIX} \
+      iputils-ping=3:20250605-1+b1${SUFFIX} \
       netcat-openbsd=1.239-1 \
       nmap=7.991+dfsg-1kali1 \
       openssh-client=1:10.6p2-1 \
