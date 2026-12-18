@@ -36,7 +36,7 @@ RUN apt-get update \
       python3=3.14.8-1 \
       python3-pip=26.3+dfsg-1 \
       smbclient=2:4.25.3+dfsg-1 \
-      tor=0.4.9.16-1 \
+      tor=0.4.9.18-1 \
       wget=1.25.0-3 \
     && apt-get clean -y \
     && rm -rf /var/lib/apt/lists/*
