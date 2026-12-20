@@ -1,14 +1,19 @@
 # Kali
 
-Kali Linux as a multi-platform Docker container.
+Multi-platform Docker image and GitHub Action with Kali Linux and a selection of its tools (`nmap`, `smbclient`, `tor`, `openssl`, `python3`...).
+
+Use it as a [GitHub Action](#use-as-a-github-action) or as a [Docker image](https://hub.docker.com/r/leplusorg/kali).
 
 [![Dockerfile](https://img.shields.io/badge/GitHub-Dockerfile-blue)](kali/Dockerfile)
 [![Docker Build](https://github.com/leplusorg/docker-kali/actions/workflows/docker-build-push.yml/badge.svg?branch=main)](https://github.com/leplusorg/docker-kali/actions?query=workflow:"Docker"+branch:main)
+[![Action Test](https://github.com/leplusorg/docker-kali/actions/workflows/action-test.yml/badge.svg?branch=main)](https://github.com/leplusorg/docker-kali/actions?query=workflow:"Action%20Test"+branch:main)
 [![Docker Stars](https://img.shields.io/docker/stars/leplusorg/kali)](https://hub.docker.com/r/leplusorg/kali)
 [![Docker Pulls](https://img.shields.io/docker/pulls/leplusorg/kali)](https://hub.docker.com/r/leplusorg/kali)
 [![Docker Version](https://img.shields.io/github/v/release/leplusorg/docker-kali?sort=semver)](https://hub.docker.com/r/leplusorg/kali)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/10069/badge)](https://www.bestpractices.dev/projects/10069)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/leplusorg/docker-kali/badge)](https://securityscorecards.dev/viewer/?uri=github.com/leplusorg/docker-kali)
+
+## Example
 
 **Mac/Linux**
 
@@ -33,6 +38,151 @@ docker run -it -v "${PWD}:/tmp" leplusorg/kali
 ```
 
 Add the `--rm` option if you want to discard the container when you exit it.
+
+## Use as a GitHub Action
+
+This repository is also a GitHub Action, so you can run any of the tools
+bundled in the image (`nmap`, `smbclient`, `openssl`, `tor`, `dig`, `ssh`,
+`curl`, `python3`...) directly in a workflow, without writing your own
+`docker run` command.
+
+```yaml
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          # Don't leave the workflow token in .git/config, where the container
+          # could read it from the mounted workspace.
+          persist-credentials: false
+      - name: Scan a host
+        uses: leplusorg/docker-kali@main
+        with:
+          network: default
+          args: nmap -sV -oN scan.txt scanme.nmap.org
+```
+
+Only scan or probe hosts you own or are explicitly authorized to test.
+`scanme.nmap.org` above is a host the Nmap project provides for that purpose.
+
+The command runs against your checked-out repository (`$GITHUB_WORKSPACE`),
+as the workflow's own user, so any files it produces (such as `scan.txt`
+above) are written back next to your sources and owned by the runner user.
+
+### Network access
+
+By default the container runs with **no network access** (`network: none`), so
+even a compromised image or a malicious input file could not send anything out
+of the runner. Most of the tools in this image are there to talk to something,
+so you will usually have to enable the network explicitly, as in the example
+above.
+
+Commands that only read local files work with the default:
+
+```yaml
+- name: List the addresses of a range
+  uses: leplusorg/docker-kali@main
+  with:
+    # A list scan ("-sL") with no name resolution ("-n") sends no packets.
+    args: nmap -sL -n 10.0.0.0/24 -oN hosts.txt
+```
+
+When a command fails while the network is disabled, the action logs a notice
+reminding you of this setting.
+
+### Keeping the workflow token out of the container
+
+The container only sees your workspace, not the workflow's environment or
+secrets. However, `actions/checkout` stores the workflow's `GITHUB_TOKEN` in
+`.git/config` by default, and that file is inside the mounted workspace. You
+can keep the token out of reach in either of these ways:
+
+- **Recommended:** set `persist-credentials: false` on `actions/checkout`, as in
+  the examples above, unless a later step needs to push with that token.
+- Keep the default `network: none`, so that even if the token can be read it
+  cannot be sent anywhere.
+
+Doing both gives the strongest protection. If you need both network access
+and persisted credentials, consider running this action before the steps that
+need the token, or checking out with a token that has only `contents: read`
+permission.
+
+### Choosing the version
+
+This image is built from [Kali Linux
+rolling](https://www.kali.org/docs/general-use/kali-branches/), whose base
+image carries no version of its own, so unlike most `leplusorg` actions this
+one cannot derive the image version from its own code. **By default it runs
+`leplusorg/kali:latest`**, which is the image published for the most recent
+release of this repository.
+
+For a reproducible build, pin the image as well as the action:
+
+```yaml
+- uses: leplusorg/docker-kali@main
+  with:
+    version: 2026.2.0
+    args: nmap -sL -n 10.0.0.0/24 -oN hosts.txt
+```
+
+The released image tags follow the Kali release they were built from
+(`2026.2.0`, `2026.2`, `2026`) and match the GitHub release of the same
+version, so a full version tag such as `2026.2.0` only ever points at the
+single build published for that release. Because releases are cut per Kali
+release, `latest` can be several months older than the current rolling
+packages. `leplusorg/kali:main` is rebuilt every day from those packages, but
+it is a moving tag, not a release, so it is not recommended for pinning.
+
+> [!NOTE]
+> The examples above use `@main` because this action has not been included in
+> a release yet. Once it has, pin it to that release's full commit SHA (with
+> the version in a trailing comment, for example
+> `@1234567890abcdef1234567890abcdef12345678 # v2026.2.0`), which is the safest
+> form since a SHA cannot be moved like a tag can, and which Dependabot and
+> Renovate can keep up to date.
+
+### Inputs
+
+| Input     | Required | Default  | Description                                                                                                        |
+| --------- | -------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
+| `args`    | yes      |          | Command to run inside the container. Interpreted by `/bin/sh`, so pipes, redirects and multiple commands work.     |
+| `version` | no       | `latest` | Tag of the `leplusorg/kali` image to run, e.g. `2026.2.0`.                                                         |
+| `workdir` | no       | `.`      | Directory, relative to the workspace, in which to run the command.                                                 |
+| `network` | no       | `none`   | Docker network mode. Set to `default` if the command needs network access (see [Network access](#network-access)). |
+
+### Action security
+
+This action is designed to minimise supply-chain risk for its users:
+
+- It runs a **published, signed** image of `leplusorg/kali`. Set `version` to a
+  full version tag such as `2026.2.0` (see [Choosing the
+  version](#choosing-the-version)) to pin the single build that was published
+  for that release.
+- The `args` input is passed to the container through an environment variable
+  and is **never interpolated into the runner's shell**, so it cannot inject
+  commands into the runner. Your command is only ever evaluated inside the
+  sandboxed container.
+- The container runs unprivileged (`--security-opt no-new-privileges`, mapped
+  to the workflow user), and has **no network access by default**
+  (`network: none`), so nothing can be sent out of the runner unless you opt
+  in.
+
+For the strongest guarantees, pin the action to the full commit SHA of a
+release rather than to a tag or to `@main`, and check out without persisting
+the workflow token (see
+[Keeping the workflow token out of the container](#keeping-the-workflow-token-out-of-the-container)).
+
+Each `leplusorg/kali` image is published and signed with [Sigstore](#sigstore)
+by this repository's own workflow.
+
+### Requirements
+
+The action uses Docker and therefore requires a Linux runner (for example
+`ubuntu-latest`) with Docker available, which is the case for GitHub-hosted
+Linux runners.
 
 ## Software Bill of Materials (SBOM)
 
