@@ -112,53 +112,60 @@ permission.
 
 ### Choosing the version
 
-This image is built from [Kali Linux
-rolling](https://www.kali.org/docs/general-use/kali-branches/), whose base
-image carries no version of its own, so unlike most `leplusorg` actions this
-one cannot derive the image version from its own code. **By default it runs
-`leplusorg/kali:latest`**, which is the image published for the most recent
-release of this repository.
+The action runs the `leplusorg/kali` image matching the release you pin it to:
+`leplusorg/docker-kali@v2027.1.0` runs image `leplusorg/kali:2027.1.0`. The
+action reads the version from its own code (the [`VERSION`](VERSION) file,
+which is also what names each release), so pinning to the release's full commit
+SHA works the same way and is the safest option, since a SHA cannot be moved
+like a tag can.
 
-For a reproducible build, pin the image as well as the action:
+Versions are calendar versions, `YYYY.M.PATCH`: this image is built from [Kali
+Linux rolling](https://www.kali.org/docs/general-use/kali-branches/), whose
+base image carries no version of its own, so the image is released every month
+with the packages current at that point, and the patch number is only
+increased when a second release is needed in the same month. Each release also
+moves the shorter `2027.1` and `2027` tags and `latest`, which are convenient
+but not reproducible, so pin the full version. `leplusorg/kali:main` is
+rebuilt every day from the rolling packages, but it is a moving tag, not a
+release, so it is not recommended for pinning.
+
+A commit that is not a release (for example a branch, or `@main`) runs the
+image named by its own `VERSION` file, which is normally the latest release
+before it. If that version has not been released yet (for example on the pull
+request that bumps `VERSION`), the action logs a warning and uses the `latest`
+image instead. You can always select a specific tag explicitly with the
+`version` input:
 
 ```yaml
 - uses: leplusorg/docker-kali@main
   with:
-    version: 2026.2.0
+    version: 2027.1.0
     args: nmap -sL -n 10.0.0.0/24 -oN hosts.txt
 ```
-
-The released image tags follow the Kali release they were built from
-(`2026.2.0`, `2026.2`, `2026`) and match the GitHub release of the same
-version, so a full version tag such as `2026.2.0` only ever points at the
-single build published for that release. Because releases are cut per Kali
-release, `latest` can be several months older than the current rolling
-packages. `leplusorg/kali:main` is rebuilt every day from those packages, but
-it is a moving tag, not a release, so it is not recommended for pinning.
 
 > [!NOTE]
 > The examples above use `@main` because this action has not been included in
 > a release yet. Once it has, pin it to that release's full commit SHA (with
 > the version in a trailing comment, for example
-> `@1234567890abcdef1234567890abcdef12345678 # v2026.2.0`), which is the safest
+> `@1234567890abcdef1234567890abcdef12345678 # v2027.1.0`), which is the safest
 > form since a SHA cannot be moved like a tag can, and which Dependabot and
 > Renovate can keep up to date.
 
 ### Inputs
 
-| Input     | Required | Default  | Description                                                                                                        |
-| --------- | -------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
-| `args`    | yes      |          | Command to run inside the container. Interpreted by `/bin/sh`, so pipes, redirects and multiple commands work.     |
-| `version` | no       | `latest` | Tag of the `leplusorg/kali` image to run, e.g. `2026.2.0`.                                                         |
-| `workdir` | no       | `.`      | Directory, relative to the workspace, in which to run the command.                                                 |
-| `network` | no       | `none`   | Docker network mode. Set to `default` if the command needs network access (see [Network access](#network-access)). |
+| Input     | Required | Default        | Description                                                                                                        |
+| --------- | -------- | -------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `args`    | yes      |                | Command to run inside the container. Interpreted by `/bin/sh`, so pipes, redirects and multiple commands work.     |
+| `version` | no       | pinned release | Tag of the `leplusorg/kali` image to run, e.g. `2027.1.0`.                                                         |
+| `workdir` | no       | `.`            | Directory, relative to the workspace, in which to run the command.                                                 |
+| `network` | no       | `none`         | Docker network mode. Set to `default` if the command needs network access (see [Network access](#network-access)). |
 
 ### Action security
 
 This action is designed to minimise supply-chain risk for its users:
 
 - It runs a **published, signed** image of `leplusorg/kali`. Set `version` to a
-  full version tag such as `2026.2.0` (see [Choosing the
+  full version tag such as `2027.1.0` (see [Choosing the
   version](#choosing-the-version)) to pin the single build that was published
   for that release.
 - The `args` input is passed to the container through an environment variable
