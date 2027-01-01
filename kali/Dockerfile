@@ -24,17 +24,17 @@ RUN apt-get update \
     fi \
     && apt-get install --no-install-recommends -y \
       bind9-dnsutils=1:9.20.32-1 \
-      curl=8.24.0~rc2-1 \
+      curl=8.24.0-1 \
       emacs-nox=1:30.2+1-11 \
       git=1:2.53.0-1 \
       inetutils-traceroute=2:2.8-4 \
       iputils-ping=3:20250605-1${SUFFIX} \
       netcat-openbsd=1.239-1 \
       nmap=7.993+dfsg-1kali1 \
-      openssh-client=1:10.6p2-1 \
+      openssh-client=1:10.6p2-2 \
       openssl=3.6.5-2 \
       python3=3.14.8-1 \
-      python3-pip=26.3+dfsg-1 \
+      python3-pip=26.3.1+dfsg-1 \
       smbclient=2:4.25.4+dfsg-1 \
       tor=0.4.9.18-1 \
       wget=1.25.0-3 \
