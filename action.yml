@@ -1,5 +1,5 @@
 ---
-name: Kali Linux Tools
+name: Kali Linux Toolbox
 description: >-
   Run nmap, smbclient, openssl, tor and other Kali Linux tools in a sandboxed,
   signed leplusorg/kali container.
