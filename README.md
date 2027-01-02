@@ -5,6 +5,7 @@ Multi-platform Docker image and GitHub Action with Kali Linux and a selection of
 Use it as a [GitHub Action](#use-as-a-github-action) or as a [Docker image](https://hub.docker.com/r/leplusorg/kali).
 
 [![Dockerfile](https://img.shields.io/badge/GitHub-Dockerfile-blue)](kali/Dockerfile)
+[![GitHub Marketplace](https://img.shields.io/badge/GitHub-Marketplace-blue)](https://github.com/marketplace/actions/kali-linux-toolbox)
 [![Docker Build](https://github.com/leplusorg/docker-kali/actions/workflows/docker-build-push.yml/badge.svg?branch=main)](https://github.com/leplusorg/docker-kali/actions?query=workflow:"Docker"+branch:main)
 [![Action Test](https://github.com/leplusorg/docker-kali/actions/workflows/action-test.yml/badge.svg?branch=main)](https://github.com/leplusorg/docker-kali/actions?query=workflow:"Action%20Test"+branch:main)
 [![Docker Stars](https://img.shields.io/docker/stars/leplusorg/kali)](https://hub.docker.com/r/leplusorg/kali)
@@ -59,7 +60,7 @@ jobs:
           # could read it from the mounted workspace.
           persist-credentials: false
       - name: Scan a host
-        uses: leplusorg/docker-kali@main
+        uses: leplusorg/docker-kali@e732938b2a4513344d271d142b3b1536127df21e # v2027.1.0
         with:
           network: default
           args: nmap -sV -oN scan.txt scanme.nmap.org
@@ -84,7 +85,7 @@ Commands that only read local files work with the default:
 
 ```yaml
 - name: List the addresses of a range
-  uses: leplusorg/docker-kali@main
+  uses: leplusorg/docker-kali@e732938b2a4513344d271d142b3b1536127df21e # v2027.1.0
   with:
     # A list scan ("-sL") with no name resolution ("-n") sends no packets.
     args: nmap -sL -n 10.0.0.0/24 -oN hosts.txt
@@ -117,7 +118,16 @@ The action runs the `leplusorg/kali` image matching the release you pin it to:
 action reads the version from its own code (the [`VERSION`](VERSION) file,
 which is also what names each release), so pinning to the release's full commit
 SHA works the same way and is the safest option, since a SHA cannot be moved
-like a tag can.
+like a tag can. That is the form the examples above use:
+
+```yaml
+- uses: leplusorg/docker-kali@e732938b2a4513344d271d142b3b1536127df21e # v2027.1.0
+```
+
+Because the image version, the GitHub release and the Git tag are always the
+same value, pinning the action gives you a reproducible tool set without any
+extra configuration, and Dependabot or Renovate can update the pin (using the
+trailing `# v2027.1.0` comment) with nothing else to keep in sync.
 
 Versions are calendar versions, `YYYY.M.PATCH`: this image is built from [Kali
 Linux rolling](https://www.kali.org/docs/general-use/kali-branches/), whose
@@ -138,19 +148,11 @@ image instead. You can always select a specific tag explicitly with the
 `version` input:
 
 ```yaml
-- uses: leplusorg/docker-kali@main
+- uses: leplusorg/docker-kali@e732938b2a4513344d271d142b3b1536127df21e # v2027.1.0
   with:
     version: 2027.1.0
     args: nmap -sL -n 10.0.0.0/24 -oN hosts.txt
 ```
-
-> [!NOTE]
-> The examples above use `@main` because this action has not been included in
-> a release yet. Once it has, pin it to that release's full commit SHA (with
-> the version in a trailing comment, for example
-> `@1234567890abcdef1234567890abcdef12345678 # v2027.1.0`), which is the safest
-> form since a SHA cannot be moved like a tag can, and which Dependabot and
-> Renovate can keep up to date.
 
 ### Inputs
 

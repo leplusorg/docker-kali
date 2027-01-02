@@ -5,6 +5,7 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/action-test.yml':
         - 'actions/checkout@v7.0.1'
+        - 'leplusorg/docker-kali@v2027.1.0'
     '.github/workflows/apt-check-versions.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/automerge.yml': []
@@ -113,6 +114,11 @@ dependencies:
         commit: 'sha1-b063649de1d90608953d3544d68935524358a428'
         owner_id: 1342004
         repo_id: 736073144
+    'leplusorg/docker-kali@v2027.1.0':
+        ref: 'v2027.1.0'
+        commit: 'sha1-e732938b2a4513344d271d142b3b1536127df21e'
+        owner_id: 97690834
+        repo_id: 225311428
     'microsoft/devskim-action@v1.0.16':
         ref: 'v1.0.16'
         commit: 'sha1-4b5047945a44163b94642a1cecc0d93a3f428cc6'
