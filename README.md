@@ -207,6 +207,15 @@ to be fixed first.
 Additional releases in the same month (`YYYY.M.1` and so on) are only made by
 hand, when a fix cannot wait for the next monthly release.
 
+The release notes include a "Security Fixes" section listing the
+vulnerabilities the release fixes: the ones that
+[OSV-Scanner](https://google.github.io/osv-scanner/) reports in the image of
+the previous release but no longer in the new one. Both images are compared
+through the SBOMs attached to them, scanned together against the same
+vulnerability database. OSV has no data for Kali, so this section covers
+the Python and other language packages of the image but not its Kali (deb)
+packages.
+
 Between releases, the `main` tag is rebuilt on every change to the `main`
 branch and every Sunday (scheduled at 00:21 UTC, although GitHub may start it
 later), so that it picks up the latest package updates. The weekly rebuild is
